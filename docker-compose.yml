@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: coursehub-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: coursehub
+      MYSQL_USER: coursehub
+      MYSQL_PASSWORD: coursehub123
+      MYSQL_ROOT_PASSWORD: root123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - coursehub-network
+
+  app:
+    build: .
+    container_name: coursehub-app
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    environment:
+      # 激活 docker 的配置文件
+      SPRING_PROFILES_ACTIVE: docker
+
+      # 下面三个会注入到 application-docker.yml 中
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/coursehub?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: coursehub
+      SPRING_DATASOURCE_PASSWORD: coursehub123
+    networks:
+      - coursehub-network
+
+networks:
+  coursehub-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
